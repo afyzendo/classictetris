@@ -5,7 +5,7 @@
 const CACHE = 'classictetris-v1';
 const ASSETS = [
   './', 'index.html', 'style.css', 'game.js', 'manifest.webmanifest',
-  'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+  'pixel.ttf', 'bg.svg', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
 ];
 
 self.addEventListener('install', (e) => {

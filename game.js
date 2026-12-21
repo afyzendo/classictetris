@@ -6,7 +6,7 @@
   const ROWS = 20;
   const LOCK_DELAY = 500;       // ms a grounded piece waits before locking
   const MAX_LOCK_RESETS = 15;   // moves/rotations that can postpone locking
-  const CLEAR_TIME = 220;       // ms for the line-clear flash
+  const CLEAR_TIME = 220;       // ms for the line-clear animation
   const BEST_KEY = 'classictetris.best';
   const LINE_POINTS = [0, 100, 300, 500, 800];
 
@@ -20,15 +20,21 @@
     Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
   };
 
-  const COLORS = {
-    I: '#2ec4b6',
-    J: '#4361ee',
-    L: '#ff9f1c',
-    O: '#ffd23f',
-    S: '#9ef01a',
-    T: '#f15bb5',
-    Z: '#ff5d73',
-  };
+  // NES look: two colours per level. 'white' blocks are white with a colour 1
+  // border, the others are solid with a white glint.
+  const STYLES = { T: 'white', O: 'white', I: 'white', J: 0, S: 0, L: 1, Z: 1 };
+  const PALETTES = [
+    ['#3032ec', '#d84000'], // level 1, blue and red
+    ['#d84000', '#fca044'],
+    ['#0058f8', '#3cbcfc'],
+    ['#00a800', '#b8f818'],
+    ['#d800cc', '#f878f8'],
+    ['#0058f8', '#58d854'],
+    ['#e40058', '#58f898'],
+    ['#58f898', '#6888fc'],
+    ['#f83800', '#7c7c7c'],
+    ['#6844fc', '#a80020'],
+  ];
 
   // Offsets tried in order when a rotation collides (simple wall/floor kicks)
   const KICKS = [[0, 0], [-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1], [-2, 0], [2, 0]];
@@ -207,6 +213,7 @@
       score += LINE_POINTS[full.length] * level;
       lines += full.length;
       level = Math.floor(lines / 10) + 1;
+      drawPreviews(); // colours change with the level
       clearing = { rows: full, t: 0 };
     } else {
       spawnNext();
@@ -449,19 +456,15 @@
     else if (cmd === 'resume') setPaused(false);
   });
 
-  const helpTouch = `
-    <ul>
-      <li><b>Tap</b> the board to rotate</li>
-      <li><b>Drag</b> sideways to move, down to drop faster</li>
-      <li><b>Flick down</b> to hard drop, <b>up</b> to hold</li>
-      <li><b>A / B</b> rotate &nbsp; <b>X / Y</b> hold &nbsp; <b>▲</b> hard drop</li>
-    </ul>`;
-  const helpKeys = `
-    <ul>
-      <li><b>← →</b> move &nbsp; <b>↓</b> soft drop</li>
-      <li><b>↑ / X</b> rotate &nbsp; <b>Ctrl / Z</b> rotate back</li>
-      <li><b>Space</b> hard drop &nbsp; <b>Shift / C</b> hold &nbsp; <b>P</b> pause</li>
-    </ul>`;
+  const help = (rows) => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  const helpTouch = help([
+    ['Tap', 'Rotate'], ['Drag', 'Move'], ['Flick ↓', 'Hard drop'], ['Flick ↑', 'Hold'],
+    ['A B', 'Rotate'], ['X Y', 'Hold'], ['▲', 'Hard drop'],
+  ]);
+  const helpKeys = help([
+    ['← →', 'Move'], ['↓', 'Soft drop'], ['Space', 'Hard drop'], ['↑ / X', 'Rotate'],
+    ['Ctrl / Z', 'Rotate back'], ['Shift / C', 'Hold'], ['P', 'Pause'],
+  ]);
 
   function showOverlay() {
     overlay.hidden = state === 'playing';
@@ -470,7 +473,7 @@
         <div class="card">
           <h1>Guido's <span class="a">Boomer Tetris</span></h1>
           ${keyboardMode.matches ? helpKeys : helpTouch}
-          ${best ? `<p>Best: ${best}</p>` : ''}
+          ${best ? `<p>Top ${pad(best, 6)}</p>` : ''}
           <button class="btn" data-cmd="play">Play</button>
         </div>`;
     } else if (state === 'paused') {
@@ -484,78 +487,78 @@
       overlay.innerHTML = `
         <div class="card">
           <h1>Game over</h1>
-          <p class="result">Score ${score}</p>
-          <p class="${newBest ? 'newbest' : ''}">${newBest ? 'New best!' : `Best: ${best}`}</p>
+          <p class="result">Score ${pad(score, 6)}</p>
+          <p class="${newBest ? 'newbest' : ''}">${newBest ? 'New top score!' : `Top ${pad(best, 6)}`}</p>
           <button class="btn" data-cmd="play">Play again</button>
         </div>`;
     }
   }
 
   // ---------- HUD ----------
+  const pad = (n, len) => String(n).padStart(len, '0');
+
   function updateHud() {
     if (score > best) {
       best = score;
       newBest = true;
       saveBest(); // saved immediately so it survives the app being closed
     }
-    hud.score.textContent = score;
-    hud.best.textContent = best;
-    hud.level.textContent = level;
-    hud.lines.textContent = lines;
+    hud.score.textContent = pad(score, 6);
+    hud.best.textContent = pad(best, 6);
+    hud.level.textContent = pad(level, 2);
+    hud.lines.textContent = pad(lines, 3);
   }
 
   // ---------- Rendering ----------
-  function pathRoundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
-  }
-
-  function drawBlock(ctx, x, y, s, color) {
-    const p = Math.max(1, s * 0.06);
-    pathRoundRect(ctx, x + p, y + p, s - 2 * p, s - 2 * p, s * 0.18);
-    ctx.fillStyle = color;
-    ctx.fill();
-    pathRoundRect(ctx, x + p * 2.5, y + p * 2.5, s - p * 5, s * 0.2, s * 0.1);
-    ctx.fillStyle = 'rgba(255,255,255,0.25)';
-    ctx.fill();
+  // A block is an 8x8 pixel sprite: 7x7 visible, one black pixel right and below.
+  // Edges are snapped to device pixels to keep it sharp at any size.
+  function drawBlock(ctx, x, y, s, type) {
+    const dpr = window.devicePixelRatio || 1;
+    const snap = (v) => Math.round(v * dpr) / dpr;
+    const px = (c, r, w, h, color) => {
+      const x0 = snap(x + c * s / 8), y0 = snap(y + r * s / 8);
+      ctx.fillStyle = color;
+      ctx.fillRect(x0, y0, snap(x + (c + w) * s / 8) - x0, snap(y + (r + h) * s / 8) - y0);
+    };
+    const palette = PALETTES[(level - 1) % PALETTES.length];
+    const style = STYLES[type];
+    px(0, 0, 7, 7, palette[style === 'white' ? 0 : style]);
+    px(0, 0, 1, 1, '#fff');
+    if (style === 'white') {
+      px(1, 1, 5, 5, '#fff');
+    } else {
+      px(1, 1, 2, 1, '#fff');
+      px(1, 2, 1, 1, '#fff');
+    }
   }
 
   function draw() {
     const W = cell * COLS, H = cell * ROWS;
     bctx.clearRect(0, 0, W, H);
 
-    // grid
-    bctx.strokeStyle = 'rgba(255,255,255,0.045)';
-    bctx.lineWidth = 1;
-    bctx.beginPath();
-    for (let x = 1; x < COLS; x++) { bctx.moveTo(x * cell + 0.5, 0); bctx.lineTo(x * cell + 0.5, H); }
-    for (let y = 1; y < ROWS; y++) { bctx.moveTo(0, y * cell + 0.5); bctx.lineTo(W, y * cell + 0.5); }
-    bctx.stroke();
-
     // settled blocks
     for (let y = 0; y < ROWS; y++)
       for (let x = 0; x < COLS; x++)
-        if (board[y][x]) drawBlock(bctx, x * cell, y * cell, cell, COLORS[board[y][x]]);
+        if (board[y][x]) drawBlock(bctx, x * cell, y * cell, cell, board[y][x]);
 
-    // line-clear flash
+    // cleared rows disappear from the middle outwards
     if (clearing) {
-      const a = 1 - clearing.t / CLEAR_TIME;
-      bctx.fillStyle = `rgba(255,255,255,${0.9 * a})`;
-      for (const y of clearing.rows) bctx.fillRect(0, y * cell, W, cell);
+      const half = Math.min(COLS / 2, Math.floor(clearing.t / CLEAR_TIME * COLS / 2) + 1);
+      for (const y of clearing.rows) bctx.clearRect((COLS / 2 - half) * cell, y * cell, half * 2 * cell, cell);
     }
 
     if (cur && state !== 'menu') {
       // ghost piece
       let gy = cur.y;
       while (!collides(cur.m, cur.x, gy + 1)) gy++;
-      bctx.globalAlpha = 0.2;
+      bctx.globalAlpha = 0.3;
       eachCell(cur.m, (c, r) => {
-        if (gy + r >= 0) drawBlock(bctx, (cur.x + c) * cell, (gy + r) * cell, cell, COLORS[cur.type]);
+        if (gy + r >= 0) drawBlock(bctx, (cur.x + c) * cell, (gy + r) * cell, cell, cur.type);
       });
       bctx.globalAlpha = 1;
       // active piece
       eachCell(cur.m, (c, r) => {
-        if (cur.y + r >= 0) drawBlock(bctx, (cur.x + c) * cell, (cur.y + r) * cell, cell, COLORS[cur.type]);
+        if (cur.y + r >= 0) drawBlock(bctx, (cur.x + c) * cell, (cur.y + r) * cell, cell, cur.type);
       });
     }
   }
@@ -571,10 +574,10 @@
       minC = Math.min(minC, c); maxC = Math.max(maxC, c);
     });
     const rows = maxR - minR + 1, cols = maxC - minC + 1;
-    const s = Math.min(w / 4.2, h / 2.3);
+    const s = Math.floor(Math.min(w / 4, h / 2));
     const ox = (w - cols * s) / 2, oy = (h - rows * s) / 2;
     ctx.globalAlpha = dim ? 0.35 : 1;
-    eachCell(m, (c, r) => drawBlock(ctx, ox + (c - minC) * s, oy + (r - minR) * s, s, COLORS[type]));
+    eachCell(m, (c, r) => drawBlock(ctx, ox + (c - minC) * s, oy + (r - minR) * s, s, type));
     ctx.globalAlpha = 1;
   }
 
