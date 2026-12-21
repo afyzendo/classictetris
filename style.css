@@ -76,9 +76,6 @@ html, body {
 
 .panel canvas { width: 52px; height: 36px; }
 
-/* Longer Dutch labels (Bewaard, Volgende) need to fit the small boxes */
-.panel .label { letter-spacing: .02em; }
-
 .label {
   display: block;
   font-size: 10px;

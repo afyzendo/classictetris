@@ -1,4 +1,4 @@
-# Famke's Blokjes
+# Guido's Boomer Tetris
 
 A small falling-block puzzle game. Plain HTML/CSS/JS, no build step, made for phones (iPhone first) and desktop.
 
@@ -33,7 +33,7 @@ Then open http://localhost:8138.
    ```bash
    git init
    git add .
-   git commit -m "Blockfall game"
+   git commit -m "Guido's Boomer Tetris"
    git branch -M main
    git remote add origin https://github.com/<your-user>/classictetris.git
    git push -u origin main
