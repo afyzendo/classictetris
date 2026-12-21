@@ -4,8 +4,8 @@
   --panel-hi: rgba(255, 255, 255, .14);
   --text: #f3ecff;
   --muted: #b3a3d9;
-  --accent: #c77dff;      /* purple text accent */
-  --accent-btn: #9d4edd;  /* purple button */
+  --accent: #2194d2;      /* blue text accent */
+  --accent-btn: #2194d2;  /* blue button */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -129,7 +129,7 @@ html, body {
   display: block;
   background: rgba(10, 3, 26, .55);
   border-radius: 10px;
-  box-shadow: 0 0 0 2px rgba(199, 125, 255, .25), 0 12px 40px rgba(0, 0, 0, .45);
+  box-shadow: 0 0 0 2px rgba(33, 148, 210, .25), 0 12px 40px rgba(0, 0, 0, .45);
 }
 
 #overlay {
@@ -147,7 +147,7 @@ html, body {
   background: rgba(30, 10, 62, .94);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(199, 125, 255, .3);
+  border: 1px solid rgba(33, 148, 210, .3);
   border-radius: 18px;
   padding: 22px 20px;
   text-align: center;
