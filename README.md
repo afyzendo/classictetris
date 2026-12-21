@@ -9,13 +9,14 @@ A small falling-block puzzle game. Plain HTML/CSS/JS, no build step, made for ph
 
 | Touch | Keyboard | Action |
 |---|---|---|
-| Tap board / ⟳ button | ↑ or X | Rotate clockwise |
-| – | Ctrl or Z | Rotate counter-clockwise |
-| Drag sideways / ◀ ▶ | ← → | Move |
-| Drag down / ⌄ | ↓ | Soft drop |
-| Flick down / ⏬ | Space | Hard drop |
-| Flick up / tap Hold box | Shift or C | Hold |
-| ❚❚ button | P or Esc | Pause |
+| Tap board / A | ↑ or X | Rotate clockwise |
+| B | Ctrl or Z | Rotate counter-clockwise |
+| Drag sideways / D-pad ◀ ▶ | ← → | Move |
+| Drag down / D-pad ▼ | ↓ | Soft drop |
+| Flick down / D-pad ▲ | Space | Hard drop |
+| Flick up / X / Y / tap Hold box | Shift or C | Hold |
+| Start / ❚❚ button | P or Esc | Pause (Start also starts a game) |
+| Select | – | Show or hide the next piece |
 
 ## Run locally
 

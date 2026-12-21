@@ -51,7 +51,7 @@
   const wrap = $('boardWrap');
   const overlay = $('overlay');
   const hud = { score: $('score'), best: $('best'), level: $('level'), lines: $('lines') };
-  // Same query the CSS uses to hide the touch buttons
+  // Mouse + keyboard device: the menu then explains the keys instead of the gestures
   const keyboardMode = window.matchMedia('(hover: hover) and (pointer: fine)');
 
   // ---------- State ----------
@@ -61,6 +61,7 @@
   let nextType = null;
   let holdType = null;
   let canHold = true;
+  let showNext = true; // toggled with Select, like on the Game Boy
   let score = 0, lines = 0, level = 1;
   let best = loadBest();
   let newBest = false;
@@ -284,6 +285,11 @@
   // ---------- Input ----------
   function act(a) {
     if (a === 'pause') { setPaused(state === 'playing'); return; }
+    if (a === 'start') {
+      if (state === 'playing' || state === 'paused') setPaused(state === 'playing'); else newGame();
+      return;
+    }
+    if (a === 'select') { showNext = !showNext; drawPreviews(); return; }
     if (state !== 'playing' || !cur) return;
     switch (a) {
       case 'left': shift(-1); break;
@@ -448,7 +454,7 @@
       <li><b>Tap</b> the board to rotate</li>
       <li><b>Drag</b> sideways to move, down to drop faster</li>
       <li><b>Flick down</b> to hard drop, <b>up</b> to hold</li>
-      <li>Or use the buttons</li>
+      <li><b>A / B</b> rotate &nbsp; <b>X / Y</b> hold &nbsp; <b>▲</b> hard drop</li>
     </ul>`;
   const helpKeys = `
     <ul>
@@ -573,7 +579,7 @@
   }
 
   function drawPreviews() {
-    drawPreview(nctx, nextCanvas, nextType, false);
+    drawPreview(nctx, nextCanvas, showNext ? nextType : null, false);
     drawPreview(hctx, holdCanvas, holdType, !canHold);
   }
 
