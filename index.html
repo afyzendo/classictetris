@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Famke's Blokjes">
+  <meta name="theme-color" content="#3c1272">
+  <title>Famke's Blokjes</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <script>
+    // Cache bust: a fresh URL on every load, so a refresh always gets the latest
+    // CSS/JS (they're tiny). Offline, the service worker serves its saved copy.
+    window.ASSET_V = Date.now();
+    document.write('<link rel="stylesheet" href="style.css?v=' + ASSET_V + '">');
+  </script>
+</head>
+<body>
+  <div id="app">
+    <main id="boardWrap">
+      <canvas id="board"></canvas>
+      <div id="overlay"></div>
+    </main>
+
+    <aside class="side">
+      <div class="panel" id="nextPanel">
+        <span class="label">Volgende</span>
+        <canvas id="next"></canvas>
+      </div>
+      <div class="panel" id="holdPanel">
+        <span class="label">Bewaard</span>
+        <canvas id="hold"></canvas>
+      </div>
+      <div class="stats">
+        <div class="stat big"><span class="label">Score</span><span id="score">0</span></div>
+        <div class="stat"><span class="label">Record</span><span id="best">0</span></div>
+        <div class="stat"><span class="label">Level</span><span id="level">1</span></div>
+        <div class="stat"><span class="label">Rijen</span><span id="lines">0</span></div>
+      </div>
+      <button class="pause" data-action="pause" aria-label="Pauze">
+        <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+    </aside>
+
+    <nav class="controls">
+      <button data-action="left" aria-label="Naar links">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button data-action="right" aria-label="Naar rechts">
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button data-action="soft" aria-label="Sneller laten vallen">
+        <svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>
+      </button>
+      <button data-action="rotate" aria-label="Draaien">
+        <svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v5h-5"/></svg>
+      </button>
+      <button data-action="drop" aria-label="Meteen laten vallen">
+        <svg viewBox="0 0 24 24"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <script>document.write('<script src="game.js?v=' + ASSET_V + '"><\/script>');</script>
+</body>
+</html>
